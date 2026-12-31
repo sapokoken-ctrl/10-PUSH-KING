@@ -1241,11 +1241,9 @@
       </div>
     </div>
 
-    <div class="ad-box" id="result-ad-slot" aria-label="スポンサーリンク">
+    <!-- リザルト画面：同一タグ重複を避けるため非表示 -->
+    <div class="ad-box" id="result-ad-slot" aria-label="スポンサーリンク" style="display:none;">
       <div class="ad-label">SPONSORED</div>
-      <!-- admax -->
-      <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
-      <!-- admax -->
     </div>
 
     <div class="mode-btn-group">
@@ -1259,7 +1257,7 @@
 <script>
 /**
  * ========================================================
- *  広告表示制御（直接配置 + プレイ中非表示 + 固定バナー監視）
+ *  広告表示制御（スタート画面のみ + プレイ中非表示 + 固定バナー監視）
  * ========================================================
  */
 let adObserver = null;
