@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>10 PUSH KING</title>
+<meta name="description" content="チャンスは全10回！追撃・復活・GODフリーズを叩き込んでオンラインランキング頂点を目指す1ボタンゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="10 PUSH KING">
+<meta property="og:description" content="チャンスは全10回！追撃・復活・GODフリーズを叩き込んでオンラインランキング頂点を目指す1ボタンゲーム。">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap');
 
@@ -37,6 +41,40 @@
     background-image:
       radial-gradient(circle at 50% 15%, rgba(255, 215, 0, 0.12) 0%, transparent 50%),
       radial-gradient(circle at 50% 85%, rgba(255, 42, 85, 0.14) 0%, transparent 55%);
+  }
+
+  /* プレイ中は外部広告要素を非表示にして操作画面を広く保つ */
+  body.is-playing .ad-box,
+  body.is-playing [id*="admax"],
+  body.is-playing [class*="admax"],
+  body.is-playing [id*="shinobi"],
+  body.is-playing [class*="shinobi"],
+  body.is-playing iframe[src*="shinobi.jp"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .ad-box {
+    width: 100%;
+    min-height: 76px;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(8, 10, 18, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ad-label {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
   }
 
   /* 共通アニメーション */
@@ -783,8 +821,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 22px;
+    padding: 18px 20px;
     text-align: center;
+    overflow-y: auto;
   }
   #ranking-modal {
     z-index: 50;
@@ -810,31 +849,31 @@
     font-size: 0.75rem;
     font-weight: 900;
     letter-spacing: 0.1em;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .modal-title {
-    font-size: 2.1rem;
+    font-size: 1.95rem;
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.12;
     background: linear-gradient(180deg, #fff 10%, #ffd700 55%, #ff2a55 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     filter: drop-shadow(0 4px 16px rgba(255, 215, 0, 0.35));
   }
   .modal-desc {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: #cbd5e1;
-    line-height: 1.65;
-    margin-bottom: 22px;
+    line-height: 1.55;
+    margin-bottom: 14px;
   }
   .result-box {
     width: 100%;
     background: linear-gradient(180deg, #161b2c 0%, #0d101b 100%);
     border: 2px solid #334155;
     border-radius: 18px;
-    padding: 18px 16px;
-    margin-bottom: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   }
   .new-record-tag {
@@ -845,24 +884,24 @@
     font-size: 0.75rem;
     padding: 2px 12px;
     border-radius: 999px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .new-record-tag.hidden { display: none; }
   .res-label {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #94a3b8;
     font-weight: 700;
   }
   .res-total-pt {
     font-family: var(--font-display);
-    font-size: 3.3rem;
+    font-size: 2.9rem;
     color: var(--gold);
     line-height: 1.1;
     text-shadow: 0 0 24px rgba(255, 215, 0, 0.55);
-    margin: 4px 0 12px;
+    margin: 2px 0 8px;
   }
   .res-total-pt span {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     margin-left: 4px;
   }
   .res-grid {
@@ -870,7 +909,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 12px;
+    padding-top: 10px;
   }
   .res-cell span {
     display: block;
@@ -879,17 +918,17 @@
     margin-bottom: 2px;
   }
   .res-cell strong {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     color: #fff;
   }
   .action-btn {
     width: 100%;
-    padding: 16px;
+    padding: 14px;
     border-radius: 14px;
     border: 2px solid #fef08a;
     background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
     color: #111;
-    font-size: 1.12rem;
+    font-size: 1.08rem;
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 5px 0 #92400e, 0 10px 24px rgba(245, 158, 11, 0.45);
@@ -903,7 +942,7 @@
   /* スタート画面：名前入力 & オンラインランキング */
   .name-input-wrap {
     width: 100%;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     text-align: left;
   }
   .name-input-label {
@@ -916,7 +955,7 @@
   }
   .name-input {
     width: 100%;
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-radius: 12px;
     border: 2px solid rgba(255, 215, 0, 0.55);
     background: rgba(15, 23, 42, 0.9);
@@ -935,15 +974,15 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .action-btn.secondary-btn {
     border-color: #38bdf8;
     background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
     color: #fff;
     box-shadow: 0 4px 0 #0c4a6e, 0 8px 18px rgba(2, 132, 199, 0.35);
-    padding: 12px;
-    font-size: 0.95rem;
+    padding: 11px;
+    font-size: 0.92rem;
   }
   .action-btn.secondary-btn:active {
     box-shadow: 0 1px 0 #0c4a6e;
@@ -1042,7 +1081,7 @@
   }
   .res-online-rank {
     display: inline-block;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     padding: 4px 12px;
     border-radius: 999px;
     background: rgba(56, 189, 248, 0.18);
@@ -1144,7 +1183,7 @@
   <div class="modal-overlay" id="start-modal">
     <div class="modal-badge">1-BUTTON ONLINE RANKING</div>
     <div class="modal-title">10 PUSH<br>KING</div>
-    <div class="modal-desc" style="margin-bottom:14px;">
+    <div class="modal-desc">
       チャンスは<b>全10回</b>のみ！<br>
       <b>追撃・復活・GODフリーズ</b>を叩き込み<br>
       オンラインランキング頂点（KING）を目指せ！
@@ -1153,6 +1192,13 @@
     <div class="name-input-wrap">
       <label class="name-input-label" for="player-name-input">👤 PLAYER NAME（オンラインランキング登録名）</label>
       <input type="text" id="player-name-input" class="name-input" maxlength="12" placeholder="名前を入力（例：POKO）" autocomplete="off">
+    </div>
+
+    <div class="ad-box" id="start-ad-slot" aria-label="スポンサーリンク">
+      <div class="ad-label">SPONSORED</div>
+      <!-- admax -->
+      <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+      <!-- admax -->
     </div>
 
     <div class="mode-btn-group">
@@ -1193,6 +1239,13 @@
       </div>
     </div>
 
+    <div class="ad-box" id="result-ad-slot" aria-label="スポンサーリンク">
+      <div class="ad-label">SPONSORED</div>
+      <!-- admax -->
+      <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+      <!-- admax -->
+    </div>
+
     <div class="mode-btn-group">
       <button class="action-btn" id="retry-btn">もう1回挑戦する</button>
       <button class="action-btn secondary-btn" id="res-ranking-btn">🏆 オンラインランキングを見る</button>
@@ -1202,6 +1255,10 @@
 </div>
 
 <script>
+function setPlayingState(isPlaying) {
+  document.body.classList.toggle('is-playing', Boolean(isPlaying));
+}
+
 /**
  * ========================================================
  *  サウンドエンジン（Web Audio API）
@@ -1507,7 +1564,6 @@ const MAX_PUSHES = 10;
 const STORAGE_KEY_HIGH = '10push_king_highscore_v1';
 const STORAGE_KEY_NAME = '10push_king_playername_v1';
 const STORAGE_KEY_RANKING = '10push_king_ranking_v1';
-// Google Apps Script 等のオンラインランキング/対戦APIエンドポイント（設定すれば実サーバーと同期）
 const ONLINE_API_URL = 'https://script.google.com/macros/s/AKfycbzoc-iUiCnqCaX0mlRUJrSoapZn7Zmo47tCLETnouucUSBKzdNEaI7B8rGg9dt6IsSr/exec';
 
 const DEFAULT_ONLINE_RANKING = [
@@ -2145,6 +2201,7 @@ async function handlePush() {
   if (state.phase !== 'READY') return;
 
   state.phase = 'ANIMATING';
+  setPlayingState(true);
   dom.pushBtn.disabled = true;
   dom.pushBtn.classList.add('pressed');
   setTimeout(() => dom.pushBtn.classList.remove('pressed'), 120);
@@ -2190,6 +2247,7 @@ async function handlePush() {
 
 async function finishGame() {
   state.phase = 'RESULT';
+  setPlayingState(false);
   dom.pushBtn.disabled = true;
 
   const isNewRecord = state.totalScore > state.highScore;
@@ -2226,6 +2284,7 @@ function initGame() {
   getSanitizedPlayerName();
 
   state.phase = 'READY';
+  setPlayingState(true);
   state.currentPush = 0;
   state.totalScore = 0;
   state.maxSinglePush = 0;
@@ -2248,6 +2307,7 @@ function initGame() {
 
 function backToStartModal() {
   state.phase = 'START';
+  setPlayingState(false);
   dom.rankingModal.classList.add('hidden');
   dom.resultModal.classList.add('hidden');
   dom.startModal.classList.remove('hidden');
