@@ -43,14 +43,16 @@
       radial-gradient(circle at 50% 85%, rgba(255, 42, 85, 0.14) 0%, transparent 55%);
   }
 
-  /* プレイ中は広告枠と外部バナーを完全非表示 */
+  /* プレイ中は広告枠と外部固定バナーを非表示 */
   body.is-playing .ad-box,
   body.is-playing [id*="admax"],
   body.is-playing [class*="admax"],
   body.is-playing [id*="shinobi"],
   body.is-playing [class*="shinobi"],
   body.is-playing iframe[src*="shinobi.jp"],
-  body.is-playing iframe[src*="admax"] {
+  body.is-playing iframe[src*="admax"],
+  body.is-playing > div[style*="position: fixed"],
+  body.is-playing > iframe[style*="position: fixed"] {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -76,12 +78,6 @@
     color: #94a3b8;
     letter-spacing: 0.08em;
     margin-bottom: 4px;
-  }
-  .ad-mount {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   /* 共通アニメーション */
@@ -1202,7 +1198,9 @@
 
     <div class="ad-box" id="start-ad-slot" aria-label="スポンサーリンク">
       <div class="ad-label">SPONSORED</div>
-      <div class="ad-mount" id="start-ad-mount"></div>
+      <!-- admax -->
+      <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+      <!-- admax -->
     </div>
 
     <div class="mode-btn-group">
@@ -1245,7 +1243,9 @@
 
     <div class="ad-box" id="result-ad-slot" aria-label="スポンサーリンク">
       <div class="ad-label">SPONSORED</div>
-      <div class="ad-mount" id="result-ad-mount"></div>
+      <!-- admax -->
+      <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+      <!-- admax -->
     </div>
 
     <div class="mode-btn-group">
@@ -1259,29 +1259,16 @@
 <script>
 /**
  * ========================================================
- *  広告DOM制御（プレイ中は完全撤去・表示中画面のみ動的マウント）
+ *  広告表示制御（直接配置 + プレイ中非表示 + 固定バナー監視）
  * ========================================================
  */
-const ADMAX_SCRIPT_SRC = 'https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3';
-let adCleanupTimer = null;
+let adObserver = null;
 
-function cleanupExternalAdNodes() {
-  const selectors = [
-    'body > [id*="admax"]',
-    'body > [class*="admax"]',
-    'body > [id*="shinobi"]',
-    'body > [class*="shinobi"]',
-    'body > iframe[src*="shinobi.jp"]',
-    'body > iframe[src*="admax"]',
-    'body > script[src*="shinobi.jp"]'
-  ];
-  document.querySelectorAll(selectors.join(',')).forEach((el) => {
-    if (!el.closest('#cabinet')) {
-      el.remove();
-    }
-  });
+function hideFixedBottomAdsIfPlaying() {
+  if (!document.body.classList.contains('is-playing')) return;
 
-  document.querySelectorAll('body > div, body > iframe, body > section').forEach((el) => {
+  const targets = document.querySelectorAll('body > div, body > iframe, body > section');
+  targets.forEach((el) => {
     if (el.id === 'cabinet' || el.closest('#cabinet')) return;
     const cs = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
@@ -1290,58 +1277,30 @@ function cleanupExternalAdNodes() {
       rect.bottom >= window.innerHeight - 4 &&
       rect.height > 0 &&
       rect.height <= 240;
-    const hasAdRef = /admax|shinobi/i.test(`${el.id} ${el.className}`) ||
+    const looksLikeAd =
+      /admax|shinobi/i.test(`${el.id} ${el.className}`) ||
       Boolean(el.querySelector?.('iframe[src*="shinobi.jp"], iframe[src*="admax"], script[src*="shinobi.jp"]'));
-    if (isFixedBottom || hasAdRef) {
-      el.remove();
+
+    if (isFixedBottom || looksLikeAd) {
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
     }
   });
-}
-
-function clearAllAdSlots() {
-  ['start-ad-mount', 'result-ad-mount'].forEach((id) => {
-    const mount = document.getElementById(id);
-    if (mount) mount.innerHTML = '';
-  });
-  cleanupExternalAdNodes();
-}
-
-function mountAdSlot(mountId) {
-  const otherId = mountId === 'start-ad-mount' ? 'result-ad-mount' : 'start-ad-mount';
-  const other = document.getElementById(otherId);
-  if (other) other.innerHTML = '';
-
-  const mount = document.getElementById(mountId);
-  if (!mount) return;
-
-  cleanupExternalAdNodes();
-  mount.innerHTML = '';
-
-  const script = document.createElement('script');
-  script.src = ADMAX_SCRIPT_SRC;
-  script.async = false;
-  mount.appendChild(script);
 }
 
 function setPlayingState(isPlaying) {
   document.body.classList.toggle('is-playing', Boolean(isPlaying));
 
-  if (adCleanupTimer) {
-    clearInterval(adCleanupTimer);
-    adCleanupTimer = null;
-  }
-
   if (isPlaying) {
-    clearAllAdSlots();
-    let ticks = 0;
-    adCleanupTimer = setInterval(() => {
-      cleanupExternalAdNodes();
-      ticks += 1;
-      if (ticks >= 12) {
-        clearInterval(adCleanupTimer);
-        adCleanupTimer = null;
-      }
-    }, 250);
+    hideFixedBottomAdsIfPlaying();
+    if (!adObserver) {
+      adObserver = new MutationObserver(() => hideFixedBottomAdsIfPlaying());
+      adObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  } else if (adObserver) {
+    adObserver.disconnect();
+    adObserver = null;
   }
 }
 
@@ -1914,7 +1873,6 @@ async function submitScoreHook(payload) {
 
 renderTop3Ranking();
 fetchOnlineRanking();
-mountAdSlot('start-ad-mount');
 
 /**
  * ========================================================
@@ -2364,7 +2322,6 @@ async function finishGame() {
   }
 
   dom.resultModal.classList.remove('hidden');
-  mountAdSlot('result-ad-mount');
 }
 
 function initGame() {
@@ -2400,7 +2357,6 @@ function backToStartModal() {
   dom.resultModal.classList.add('hidden');
   dom.startModal.classList.remove('hidden');
   renderTop3Ranking();
-  mountAdSlot('start-ad-mount');
 }
 
 document.getElementById('start-btn').addEventListener('click', initGame);
